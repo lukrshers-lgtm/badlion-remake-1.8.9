@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "badlionremake",
+    "name": "Badlion Forge Remake",
+    "description": "A Forge 1.8.9 client-style mod project.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "clientSideOnly": true
+  }
+]
