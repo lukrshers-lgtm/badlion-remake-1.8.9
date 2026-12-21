@@ -15,25 +15,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Confirm the existing badlion-assets folder
+      - name: Prepare the Badlion objects folder
         run: |
-          if [ ! -d "badlion-assets" ]; then
-            echo "The existing badlion-assets folder was not found in the repository root."
-            exit 1
-          fi
+          mkdir -p "badlion-assets/objects"
 
-      - name: Download the ten existing release assets into badlion-assets
+      - name: Download the ten existing release assets into objects
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download badlion-assets \
             --repo "${GITHUB_REPOSITORY}" \
-            --dir "badlion-assets"
+            --dir "badlion-assets/objects"
 
       - name: Verify the ten JAR files
         run: |
           for i in {0..9}; do
-            file="badlion-assets/data${i}.jar"
+            file="badlion-assets/objects/data${i}.jar"
             test -s "$file" || { echo "Missing: $file"; exit 1; }
             size=$(stat -c%s "$file")
             echo "$file — $size bytes"
@@ -43,14 +40,14 @@ jobs:
             fi
           done
 
-      - name: Commit JARs into badlion-assets
+      - name: Commit JARs into badlion-assets/objects
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add badlion-assets/data{0..9}.jar
+          git add badlion-assets/objects/data{0..9}.jar
           if git diff --cached --quiet; then
             echo "No changes; the JARs may already be in the repository."
             exit 0
           fi
-          git commit -m "Add authorized Badlion data archives"
+          git commit -m "Add authorized Badlion object archives"
           git push origin "HEAD:${GITHUB_REF_NAME}"
