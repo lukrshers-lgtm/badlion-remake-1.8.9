@@ -1,29 +1,21 @@
 
-name: Extract Badlion Client Files
-
-on:
-  workflow_dispatch:
-
 jobs:
-  extract:
+  extract-and-upload:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract BLClient.zip
+      - name: Extract ZIP
         run: |
-          mkdir extracted
+          mkdir -p extracted
           unzip -o BLClient.zip -d extracted
 
-      - name: Package extracted files
+      - name: Commit extracted files
         run: |
-          cd extracted
-          zip -r ../BLClient-Extracted.zip .
-
-      - name: Upload extracted files
-        uses: actions/upload-artifact@v4
-        with:
-          name: BLClient-Extracted
-          path: BLClient-Extracted.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracted/
+          git commit -m "Extract all BLClient files" || echo "No changes"
+          git push
