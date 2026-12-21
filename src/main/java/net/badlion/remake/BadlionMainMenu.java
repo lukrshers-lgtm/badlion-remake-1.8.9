@@ -9,10 +9,7 @@ import net.minecraft.util.ResourceLocation;
 
 import java.io.IOException;
 
-/**
- * Branded 1.8.9 front-end with real vanilla navigation actions.
- * Layout is resolution-aware; no launcher-only APIs are required.
- */
+/** Branded, resolution-aware main menu for the Forge 1.8.9 remake. */
 public class BadlionMainMenu extends GuiScreen {
     private static final ResourceLocation LOGO =
         new ResourceLocation("badlionremake", "textures/gui/badlion-logo.png");
@@ -34,18 +31,6 @@ public class BadlionMainMenu extends GuiScreen {
         this.buttonList.add(new GuiButton(1, left, top + 39, width, height, "MULTIPLAYER"));
         this.buttonList.add(new GuiButton(2, left, top + 78, width, height, "SETTINGS"));
         this.buttonList.add(new GuiButton(3, left, top + 117, width, height, "QUIT GAME"));
-    }
-
-    private int buttonHeight() {
-        return  buttonHeightValue();
-    }
-
-    private int buttonHeightValue() {
-        return  30;
-    }
-
-    private int 30 {
-        return 30;
     }
 
     @Override
@@ -72,13 +57,11 @@ public class BadlionMainMenu extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
 
-        // Left navigation rail.
         drawRect(0, 0, 5, this.height, ACCENT);
         drawRect(18, 18, 232, this.height - 18, PANEL);
         drawRect(18, 18, 232, 19, PANEL_EDGE);
         drawRect(18, this.height - 19, 232, this.height - 18, PANEL_EDGE);
 
-        // Brand lockup.
         this.mc.getTextureManager().bindTexture(LOGO);
         drawModalRectWithCustomSizedTexture(42, 43, 0.0F, 0.0F,
             48, 48, 256.0F, 256.0F);
@@ -87,11 +70,9 @@ public class BadlionMainMenu extends GuiScreen {
         drawRect(38, 108, 212, 109, PANEL_EDGE);
         drawString(this.fontRendererObj, "GAME", 39, 126, MUTED);
 
-        // The buttons are vanilla GuiButtons so their actions and keyboard
-        // navigation remain functional in Forge 1.8.9.
+        // These are real vanilla buttons wired to the normal Minecraft screens.
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        // Right-side welcome panel.
         int panelLeft = 250;
         int panelRight = this.width - 24;
         int panelTop = 24;
@@ -99,10 +80,9 @@ public class BadlionMainMenu extends GuiScreen {
         drawRect(panelLeft, panelTop, panelRight, panelBottom, 0xA810141B);
         drawRect(panelLeft, panelTop, panelRight, panelTop + 2, ACCENT);
 
-        String heading = "WELCOME BACK";
-        drawString(this.fontRendererObj, heading, panelLeft + 28,
+        drawString(this.fontRendererObj, "WELCOME BACK", panelLeft + 28,
             panelTop + 34, TEXT);
-        drawString(this.fontRendererObj, "BADLION CLIENT  •  1.8.9",
+        drawString(this.fontRendererObj, "BADLION CLIENT  -  1.8.9",
             panelLeft + 28, panelTop + 51, MUTED);
 
         int logoSize = Math.min(150, Math.max(90, this.height / 4));
@@ -112,8 +92,7 @@ public class BadlionMainMenu extends GuiScreen {
         drawModalRectWithCustomSizedTexture(logoX, logoY, 0.0F, 0.0F,
             logoSize, logoSize, 256.0F, 256.0F);
 
-        String footer = "Forge Edition";
-        drawCenteredString(this.fontRendererObj, footer,
+        drawCenteredString(this.fontRendererObj, "Forge Edition",
             (panelLeft + panelRight) / 2, panelBottom - 34, MUTED);
         drawString(this.fontRendererObj, "1.8.9",
             panelLeft + 16, panelBottom - 14, MUTED);
