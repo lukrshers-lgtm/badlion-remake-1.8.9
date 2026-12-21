@@ -15,9 +15,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Prepare the Badlion objects folder
+      - name: Verify the existing Badlion objects folder
         run: |
-          mkdir -p "badlion-assets/objects"
+          if [ ! -d "badlion-assets/objects" ]; then
+            echo "Required existing folder not found: badlion-assets/objects"
+            exit 1
+          fi
 
       - name: Download the ten existing release assets into objects
         env:
