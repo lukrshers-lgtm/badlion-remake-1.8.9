@@ -1,0 +1,64 @@
+name: Build Badlion Forge Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/build-mod.yml'
+      - 'extracted/BLClient/assets/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Install Gradle 4.10.3
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+
+      - name: Build Forge mod
+        run: /tmp/gradle-4.10.3/bin/gradle --no-daemon clean build
+
+      - name: Package original Minecraft assets as a resource pack
+        run: |
+          if [ -d extracted/BLClient/assets/minecraft ]; then
+            mkdir -p badlion-resource-pack/assets
+            cp -a extracted/BLClient/assets/minecraft badlion-resource-pack/assets/
+            cat > badlion-resource-pack/pack.mcmeta <<'EOF'
+          {
+            "pack": {
+              "pack_format": 1,
+              "description": "Badlion client assets extracted from the supplied JAR"
+            }
+          }
+          EOF
+            cd badlion-resource-pack
+            zip -qr ../Badlion-Original-Assets-Resource-Pack.zip .
+          else
+            echo "No extracted assets/minecraft directory found; skipping resource pack."
+          fi
+
+      - name: Upload mod and resource pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: BadlionForge-1.8.9-build
+          path: |
+            build/libs/*.jar
+            Badlion-Original-Assets-Resource-Pack.zip
+          if-no-files-found: warn
