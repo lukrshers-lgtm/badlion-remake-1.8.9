@@ -1,8 +1,6 @@
 package net.badlion.remake;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiMultiplayer;
 import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
@@ -10,44 +8,44 @@ import net.minecraft.client.gui.GuiSelectWorld;
 import net.minecraft.util.ResourceLocation;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Badlion-inspired 1.8.9 main menu. Uses the official Badlion lion/diamond
- * logo resource; buttons retain vanilla singleplayer/multiplayer/options flow.
+ * Branded 1.8.9 front-end with real vanilla navigation actions.
+ * Layout is resolution-aware; no launcher-only APIs are required.
  */
 public class BadlionMainMenu extends GuiScreen {
     private static final ResourceLocation LOGO =
         new ResourceLocation("badlionremake", "textures/gui/badlion-logo.png");
 
-    private final GuiScreen parent;
-    private final List<GuiButton> menuButtons = new ArrayList<GuiButton>();
-
-    public BadlionMainMenu(GuiScreen parent) {
-        this.parent = parent;
-    }
+    private static final int PANEL = 0xD910141B;
+    private static final int PANEL_EDGE = 0xFF252D38;
+    private static final int ACCENT = 0xFF22A7D5;
+    private static final int TEXT = 0xFFF2F5F8;
+    private static final int MUTED = 0xFF9BA8B5;
 
     @Override
     public void initGui() {
         this.buttonList.clear();
-        this.menuButtons.clear();
-
-        int buttonWidth = 200;
-        int buttonHeight = 22;
-        int left = (this.width - buttonWidth) / 2;
-        int top = this.height / 2 + 42;
-
-        addMenuButton(0, left, top, buttonWidth, buttonHeight, "Singleplayer");
-        addMenuButton(1, left, top + 27, buttonWidth, buttonHeight, "Multiplayer");
-        addMenuButton(2, left, top + 54, buttonWidth, buttonHeight, "Options");
-        addMenuButton(3, left, top + 81, buttonWidth, buttonHeight, "Quit");
+        int left = Math.max(24, this.width / 2 - 205);
+        int top = this.height / 2 - 10;
+        int width = 190;
+        int height =  buttonHeight();
+        this.buttonList.add(new GuiButton(0, left, top, width, height, "SINGLEPLAYER"));
+        this.buttonList.add(new GuiButton(1, left, top + 39, width, height, "MULTIPLAYER"));
+        this.buttonList.add(new GuiButton(2, left, top + 78, width, height, "SETTINGS"));
+        this.buttonList.add(new GuiButton(3, left, top + 117, width, height, "QUIT GAME"));
     }
 
-    private void addMenuButton(int id, int x, int y, int width, int height, String label) {
-        GuiButton button = new GuiButton(id, x, y, width, height, label);
-        this.buttonList.add(button);
-        this.menuButtons.add(button);
+    private int buttonHeight() {
+        return  buttonHeightValue();
+    }
+
+    private int buttonHeightValue() {
+        return  30;
+    }
+
+    private int 30 {
+        return 30;
     }
 
     @Override
@@ -72,29 +70,52 @@ public class BadlionMainMenu extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        // Dark Badlion-style backdrop with a restrained blue accent.
-        drawGradientRect(0, 0, this.width, this.height, 0xFF101318, 0xFF202833);
-        drawRect(0, 0, this.width, 3, 0xFF28A9D2);
-        drawRect(0, this.height - 3, this.width, this.height, 0xFF28A9D2);
+        drawDefaultBackground();
 
-        int logoSize = 116;
-        int logoX = (this.width - logoSize) / 2;
-        int logoY = Math.max(22, this.height / 2 - 154);
+        // Left navigation rail.
+        drawRect(0, 0, 5, this.height, ACCENT);
+        drawRect(18, 18, 232, this.height - 18, PANEL);
+        drawRect(18, 18, 232, 19, PANEL_EDGE);
+        drawRect(18, this.height - 19, 232, this.height - 18, PANEL_EDGE);
+
+        // Brand lockup.
+        this.mc.getTextureManager().bindTexture(LOGO);
+        drawModalRectWithCustomSizedTexture(42, 43, 0.0F, 0.0F,
+            48, 48, 256.0F, 256.0F);
+        drawString(this.fontRendererObj, "BADLION", 101, 49, TEXT);
+        drawString(this.fontRendererObj, "CLIENT", 101, 63, MUTED);
+        drawRect(38, 108, 212, 109, PANEL_EDGE);
+        drawString(this.fontRendererObj, "GAME", 39, 126, MUTED);
+
+        // The buttons are vanilla GuiButtons so their actions and keyboard
+        // navigation remain functional in Forge 1.8.9.
+        super.drawScreen(mouseX, mouseY, partialTicks);
+
+        // Right-side welcome panel.
+        int panelLeft = 250;
+        int panelRight = this.width - 24;
+        int panelTop = 24;
+        int panelBottom = this.height - 24;
+        drawRect(panelLeft, panelTop, panelRight, panelBottom, 0xA810141B);
+        drawRect(panelLeft, panelTop, panelRight, panelTop + 2, ACCENT);
+
+        String heading = "WELCOME BACK";
+        drawString(this.fontRendererObj, heading, panelLeft + 28,
+            panelTop + 34, TEXT);
+        drawString(this.fontRendererObj, "BADLION CLIENT  •  1.8.9",
+            panelLeft + 28, panelTop + 51, MUTED);
+
+        int logoSize = Math.min(150, Math.max(90, this.height / 4));
+        int logoX = panelLeft + (panelRight - panelLeft - logoSize) / 2;
+        int logoY = panelTop + (panelBottom - panelTop - logoSize) / 2 - 5;
         this.mc.getTextureManager().bindTexture(LOGO);
         drawModalRectWithCustomSizedTexture(logoX, logoY, 0.0F, 0.0F,
             logoSize, logoSize, 256.0F, 256.0F);
 
-        String title = "BADLION CLIENT";
-        drawCenteredString(this.fontRendererObj, title, this.width / 2,
-            logoY + logoSize + 8, 0xFFFFFFFF);
-        drawCenteredString(this.fontRendererObj, "1.8.9", this.width / 2,
-            logoY + logoSize + 23, 0xFF9BA8B5);
-
-        super.drawScreen(mouseX, mouseY, partialTicks);
-    }
-
-    @Override
-    public void onGuiClosed() {
-        super.onGuiClosed();
+        String footer = "Forge Edition";
+        drawCenteredString(this.fontRendererObj, footer,
+            (panelLeft + panelRight) / 2, panelBottom - 34, MUTED);
+        drawString(this.fontRendererObj, "1.8.9",
+            panelLeft + 16, panelBottom - 14, MUTED);
     }
 }
