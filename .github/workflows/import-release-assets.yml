@@ -15,14 +15,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download the ten existing release assets
+      - name: Confirm the existing badlion-assets folder
+        run: |
+          if [ ! -d "badlion-assets" ]; then
+            echo "The existing badlion-assets folder was not found in the repository root."
+            exit 1
+          fi
+
+      - name: Download the ten existing release assets into badlion-assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p badlion-assets
           gh release download badlion-assets \
             --repo "${GITHUB_REPOSITORY}" \
-            --dir badlion-assets
+            --dir "badlion-assets"
 
       - name: Verify the ten JAR files
         run: |
