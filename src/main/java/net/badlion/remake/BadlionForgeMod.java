@@ -1,14 +1,12 @@
 package net.badlion.remake;
 
+import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraftforge.client.event.GuiOpenEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-/**
- * Forge 1.8.9 entry point for the Badlion-style client remake.
- *
- * The original client classes are kept separate until their dependencies
- * and compatibility with Forge have been verified.
- */
 @Mod(
     modid = BadlionForgeMod.MODID,
     name = BadlionForgeMod.NAME,
@@ -23,6 +21,13 @@ public class BadlionForgeMod {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        // Client features and screens will be registered here as they are ported.
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onGuiOpen(GuiOpenEvent event) {
+        if (event.gui instanceof GuiMainMenu && !(event.gui instanceof BadlionMainMenu)) {
+            event.gui = new BadlionMainMenu(null);
+        }
     }
 }
