@@ -27,6 +27,12 @@ jobs:
           distribution: temurin
           java-version: '8'
 
+      - name: Download official Badlion logo
+        run: |
+          mkdir -p src/main/resources/assets/badlionremake/textures/gui
+          curl -fL https://assets.badlion.net/site/assets/badlion-logo.png \
+            -o src/main/resources/assets/badlionremake/textures/gui/badlion-logo.png
+
       - name: Install Gradle 4.10.3
         run: |
           curl -L https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -o /tmp/gradle.zip
@@ -44,7 +50,7 @@ jobs:
           {
             "pack": {
               "pack_format": 1,
-              "description": "Badlion client assets extracted from the supplied JAR"
+              "description": "Minecraft resources extracted from the supplied client JAR"
             }
           }
           EOF
