@@ -1,3 +1,10 @@
+name: Extract and Upload Badlion Files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   extract-and-upload:
@@ -9,6 +16,7 @@ jobs:
 
       - name: Extract ZIP
         run: |
+          test -f BLClient.zip
           mkdir -p extracted
           unzip -o BLClient.zip -d extracted
 
@@ -17,5 +25,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add extracted/
-          git commit -m "Extract all BLClient files" || echo "No changes"
+          git commit -m "Extract all BLClient files" || echo "No changes to commit"
           git push
