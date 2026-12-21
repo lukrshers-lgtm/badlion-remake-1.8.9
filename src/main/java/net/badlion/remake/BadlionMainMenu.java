@@ -26,10 +26,10 @@ public class BadlionMainMenu extends GuiScreen {
     @Override
     public void initGui() {
         this.buttonList.clear();
-        int left = Math.max(24, this.width / 2 - 205);
+        int left = 38;
         int top = this.height / 2 - 10;
         int width = 190;
-        int height =  buttonHeight();
+        int height = 30;
         this.buttonList.add(new GuiButton(0, left, top, width, height, "SINGLEPLAYER"));
         this.buttonList.add(new GuiButton(1, left, top + 39, width, height, "MULTIPLAYER"));
         this.buttonList.add(new GuiButton(2, left, top + 78, width, height, "SETTINGS"));
